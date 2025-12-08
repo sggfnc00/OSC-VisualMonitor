@@ -5,17 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Metronome App</title>
   <link rel="stylesheet" href="css/styles.css" />
+    <style>
+    .submenu-title {
+      display:block;
+      margin-top: 0.5rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .submenu-content {
+      margin-left: 15px;
+      margin-top: 0.3rem;
+    }
+  </style>
 </head>
 <body>
 
   <button class="menu-toggle" onclick="toggleMenu()">⚙️</button>
+
   <div class="menu-panel" id="menuPanel">
-    <label><input type="checkbox" onchange="toggleSection('time')"/> Time (OSC)</label>
-    <label><input type="checkbox" checked onchange="toggleSection('stopwatch')"/> Time (server)</label>
-    <label><input type="checkbox" onchange="toggleSection('metronome')"/> Metronome</label>
-    <label><input type="checkbox" onchange="toggleSection('measure')"/> Measure</label>
+
+    <!-- SOTTOMENU OSC -->
+    <div class="submenu">
+      <label class="submenu-title" onclick="toggleSubmenu('osc-submenu')">
+        ▶ Con OSC
+      </label>
+
+      <div id="osc-submenu" class="submenu-content" style="display:none;">
+        <label><input type="checkbox" onchange="toggleSection('time')"/> Time (OSC)</label>
+        <label><input type="checkbox" onchange="toggleSection('metronome')"/> Metronome</label>
+        <label><input type="checkbox" onchange="toggleSection('measure')"/> Measure</label>
+      </div>
+    </div>
+
+    <!-- SOTTOMENU SERVER -->
+    <div class="submenu">
+      <label class="submenu-title" onclick="toggleSubmenu('server-submenu')">
+        ▶ Da server
+      </label>
+
+      <div id="server-submenu" class="submenu-content" style="display:none;">
+        <label><input type="checkbox" checked onchange="toggleSection('stopwatch')"/> Time (server)</label>
+        <label><input type="checkbox" onchange="toggleSection('newBeats')"/> Metronome</label>
+        <label><input type="checkbox" onchange="toggleSection('bar')"/> Measure</label>
+      </div>
+    </div>
+
+    <!-- AUDIO FUORI DAL MENU -->
     <label><input type="checkbox" id="audioToggle" onchange="toggleAudio()"/> Audio</label>
-    <div style="display: flex; gap: 1rem; align-items: center;">
+
+    <!-- DIMENSIONE + / - -->
+    <div style="display: flex; gap: 1rem; align-items: center; margin-top:1rem;">
       <span>Dimensione:</span>
       <button onclick="changeSize(1)" style="font-size:1.5rem;">＋</button>
       <button onclick="changeSize(-1)" style="font-size:1.5rem;">－</button>
@@ -23,6 +62,7 @@
   </div>
 
   <div class="content">
+
     <div class="time" id="timeSection" style="display: none;">
       <p>Time:</p>
       <h1 id="time">0:00</h1>
@@ -30,7 +70,7 @@
 
     <div class="stopwatch" id="stopwatchSection">
       <p>Stopwatch:</p>
-      <h1 id="stopwatch" >0:00</h1>
+      <h1 id="stopwatch">0:00</h1>
     </div>
 
     <div class="metronome" id="metronomeSection" style="display: none;">
@@ -45,11 +85,50 @@
       <p>Measures:</p>
       <h1 id="measure" style="font-size: 10vh;">0</h1>
     </div>
+
+
+    <!-- NEW: BAR NUMBER -->
+    <div class="bar" id="barSection" style="display: none;">
+      <p>Measure:</p>
+      <h1 id="bar" style="font-size: 10vh;">1</h1>
+    </div>
+
+    <!-- NEW: BEATS FROM SERVER -->
+    <!-- <div class="newBeats" id="newBeatsSection" style="display: none;">
+      <p>Metronome:</p>
+      <h1 id="newBeats" style="font-size: 10vh;">0</h1>
+    </div> -->
+
+    <div class="newBeats" id="newBeatsSection" style="display: none;">
+      <p>Metronome:</p>
+      <div class="container">
+        <div id="circle3" class="circle"></div>
+        <div id="circle4" class="circle"></div>
+      </div>
+    </div>
+
+
+  </div>
+
+  <div style="margin-top: 1rem; display:flex; gap:1rem;">
+    <button onclick="sendStart()" style="padding:0.5rem 1rem;">START</button>
+    <button onclick="sendStop()"  style="padding:0.5rem 1rem;">STOP</button>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/dom.js"></script>
   <script src="js/main.js"></script>
+
+  <!-- SCRIPT PER I SOTTOMENU -->
+  <script>
+    function toggleSubmenu(id) {
+      const el = document.getElementById(id);
+      el.style.display = (el.style.display === "none") ? "block" : "none";
+    }
+  </script>
+
+  
+
 </body>
 </html>

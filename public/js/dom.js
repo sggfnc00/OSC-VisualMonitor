@@ -8,8 +8,8 @@ function toggleSection(sectionId) {
   section.style.display = section.style.display === 'none' ? 'flex' : 'none';
 }
 
-let fontSize = parseFloat(getComputedStyle(document.querySelector('h1')).fontSize) / window.innerHeight * 100; // vh
-let circleSize = parseFloat(getComputedStyle(document.querySelector('.circle')).width) / window.innerWidth * 100; // vw
+let fontSize = parseFloat(getComputedStyle(document.querySelector('h1')).fontSize) / window.innerHeight * 100;
+let circleSize = parseFloat(getComputedStyle(document.querySelector('.circle')).width) / window.innerWidth * 100;
 
 function changeSize(delta) {
   fontSize = Math.max(4, fontSize + delta);
