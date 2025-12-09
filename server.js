@@ -27,6 +27,10 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/public/index.html');
 });
 
+app.get('/viewer', (req, res) => {
+  res.sendFile(__dirname + '/public/viewer.html');
+});
+
 //==========================================================
 //            STOPWATCH (SORGENTE DEL TEMPO)
 //==========================================================

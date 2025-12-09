@@ -45,8 +45,8 @@
 
       <div id="server-submenu" class="submenu-content" style="display:none;">
         <label><input type="checkbox" checked onchange="toggleSection('stopwatch')"/> Time (server)</label>
-        <label><input type="checkbox" onchange="toggleSection('newBeats')"/> Metronome</label>
-        <label><input type="checkbox" onchange="toggleSection('bar')"/> Measure</label>
+        <label><input type="checkbox" checked onchange="toggleSection('newBeats')"/> Metronome</label>
+        <label><input type="checkbox" checked onchange="toggleSection('bar')"/> Measure</label>
       </div>
     </div>
 
@@ -88,7 +88,7 @@
 
 
     <!-- NEW: BAR NUMBER -->
-    <div class="bar" id="barSection" style="display: none;">
+    <div class="bar" id="barSection" >
       <p>Measure:</p>
       <h1 id="bar" style="font-size: 10vh;">1</h1>
     </div>
@@ -99,7 +99,7 @@
       <h1 id="newBeats" style="font-size: 10vh;">0</h1>
     </div> -->
 
-    <div class="newBeats" id="newBeatsSection" style="display: none;">
+    <div class="newBeats" id="newBeatsSection" >
       <p>Metronome:</p>
       <div class="container">
         <div id="circle3" class="circle"></div>

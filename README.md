@@ -1,4 +1,7 @@
-README FILE STILL TO BE UPDATED
+
+!!!!!!!
+
+This branch was created specifically for one of my concerts. The code won't work without additional additions not uploaded to this repository. For more information, contact franciseggioli@hotmail.it
 
 
 # OSC-VisualMonitor

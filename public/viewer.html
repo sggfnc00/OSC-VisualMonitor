@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Image Timeline Viewer</title>
+<script src="/socket.io/socket.io.js"></script>
+
+<style>
+body {
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  margin: 0;
+  padding: 2rem;
+}
+
+#info {
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+}
+
+#container {
+  position: relative;
+  margin: auto;
+  border: 2px solid #444;
+  overflow: hidden;
+}
+
+#img {
+  display: block;
+}
+
+#line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: red;
+}
+</style>
+</head>
+
+<body>
+
+<h1 style="font-size: 10px;">IMAGE TIMELINE VIEWER</h1>
+
+<div id="info">
+  <div>Tempo: <span id="time">00:00</span></div>
+  <div>Battuta: <span id="bar">1</span></div>
+</div>
+
+<div id="container">
+  <img id="img" src="img/img1.png">
+  <div id="line"></div>
+</div>
+
+<script>
+const socket = io();
+
+// --- DATI DAL SERVER ---
+let elapsedMs = 0;
+let currentBar = 1;
+
+socket.on('stopwatch', msg => {
+  let isNegative = msg.startsWith("-");
+  // document.getElementById("time").innerHTML = msg;
+  let parts = msg.replace("-", "").split(":");  
+  if (parts.length === 3) {
+    let m = parseInt(parts[0]);
+    let s = parseInt(parts[1]);
+    let ms = parseInt(parts[2]);
+    elapsedMs = m*60000 + s*1000 + ms;
+    if (msg.startsWith("-")) elapsedMs *= -1;
+
+    document.getElementById("time").innerHTML = (isNegative ? "-" : "") + 
+                      String(m).padStart(2, "0") + ":" + 
+                      String(s).padStart(2, "0");
+    
+  }
+});
+
+socket.on('bar', value => {
+  currentBar = parseInt(value);
+  document.getElementById("bar").textContent = value;
+});
+
+// --- LINEA CHE SEGUE LO STOPWATCH ---
+let cycleDuration = 16000;
+let totalImgs = 24;
+let currentImgNum = 1;
+
+const imgElement = document.getElementById("img");
+const container = document.getElementById("container");
+const line = document.getElementById("line");
+
+// funzione per impostare container esattamente uguale all'immagine
+function setImage(src) {
+  imgElement.src = src;
+  imgElement.onload = () => {
+    container.style.width = imgElement.naturalWidth + "px";
+    container.style.height = imgElement.naturalHeight + "px";
+  }
+}
+
+// inizializza con img1
+setImage("img/img1.png");
+
+// animazione linea
+function updateLine() {
+  let h = container.clientHeight;
+
+
+  let t = ((elapsedMs % cycleDuration) + cycleDuration) % cycleDuration;
+  let progress = t / cycleDuration;
+
+  // posizione linea dal basso verso l'alto
+  let y = h - (h * progress);
+  line.style.top = y + "px";
+
+  // cambio immagine basato sulle battute
+  let imgNum = 1; // default
+  if (currentBar >= 1 && currentBar <= 48) {
+    imgNum = Math.ceil(currentBar / 4);
+  }
+  if (imgNum > totalImgs) imgNum = totalImgs;
+
+  if (imgNum !== currentImgNum) {
+    currentImgNum = imgNum;
+    setImage("img/img" + imgNum + ".png");
+  }
+
+  requestAnimationFrame(updateLine);
+}
+
+updateLine();
+</script>
+
+</body>
+</html>
