@@ -3,7 +3,6 @@
 const socket = io();
 
 function sendStart() {
-  console.log("ciao");
   
   socket.emit("intstart");
 }
@@ -79,3 +78,34 @@ socket.on('sBeat', (value) => {
 socket.on('bar', (value) => {
   bar.textContent = value;
 });
+
+
+function sendSetTime() {
+  const input = document.getElementById("setTimeInput").value.trim();
+  
+  let sign = 1;
+  let str = input;
+
+  if (str.startsWith("-")) {
+    sign = -1;
+    str = str.substring(1);
+  }
+
+  // mm:ss:ms
+  const parts = str.split(":");
+  if (parts.length !== 3) return;
+
+  let m = parseInt(parts[0]);
+  let s = parseInt(parts[1]);
+  let ms = parseInt(parts[2]);
+
+  if ([m, s, ms].some(isNaN)) return;
+
+  const total = sign * (m * 60000 + s * 1000 + ms);
+
+  socket.emit("setTime", total);
+}
+
+function minusFiveSeconds() {
+    socket.emit("setTime", -5000);  // togli 5 secondi
+}

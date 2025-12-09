@@ -115,6 +115,15 @@
     <button onclick="sendStop()"  style="padding:0.5rem 1rem;">STOP</button>
   </div>
 
+<div style="margin-top: 1rem;">
+  <label>Set Start Time (mm:ss:ms, può essere negativo):</label>
+  <input id="setTimeInput" type="text" value="00:00:000" style="width:140px;">
+  <button onclick="sendSetTime()">Set</button>
+</div>
+
+<button onclick="minusFiveSeconds()" style="margin-top: 0.5rem;">-5 sec</button>
+
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/dom.js"></script>

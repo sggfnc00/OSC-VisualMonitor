@@ -7,6 +7,7 @@ const { Server } = require("socket.io");
 const io = new Server(server);
 
 const OSC = require('osc');
+const { log } = require('console');
 
 var udpPort = new OSC.UDPPort({
   localAddress: "0.0.0.0",
@@ -35,19 +36,44 @@ let elapsedTime = 0;
 let stopwatchInterval = null;
 
 function updateTime() {
-  let temp = elapsedTime;
+  let t = elapsedTime;
 
-  let ms = temp % 1000;
-  temp = Math.floor(temp / 1000);
-  let s = temp % 60;
-  temp = Math.floor(temp / 60);
-  let m = temp % 60;
 
-  if (m < 10) m = "0" + m;
-  if (s < 10) s = "0" + s;
+  if (t > -1 && t < 1) {
+    io.emit("stopwatch", "00:00:000");
+    return;
+  }
 
-  io.emit("stopwatch", `${m} : ${s} : ${ms}`);
+  let sign = t < 0 ? "-" : "";
+  let abs = Math.abs(t);
+
+  let ms = abs % 1000;
+  let s = Math.trunc(abs / 1000);
+  let m = Math.trunc(s / 60);
+
+  s = s % 60;
+
+  // SOLUZIONE TEMPORANEA
+  if (elapsedTime < 0) {
+    if (ms !== 0) {
+      s = s + 1;
+      if (s < 0) {
+        s = 59;
+        m = m - 1;
+      }
+    }
+  }
+
+
+  ms = ms.toString().padStart(3, "0");
+  s = s.toString().padStart(2, "0");
+  m = m.toString().padStart(2, "0");
+
+  io.emit("stopwatch", `${sign}${m}:${s}:${ms}`);
 }
+
+
+
 
 //==========================================================
 //            METRONOMO SINCRONIZZATO CON STOPWATCH
@@ -120,6 +146,14 @@ io.on('connection', (socket) => {
 
     io.emit("sBeat", currentBeat);
     io.emit("bar", currentBar);
+  });
+
+  socket.on("setTime", (value) => {
+    elapsedTime = value;   // può essere negativo
+    updateTime();
+    updateMetronomeFromTime();
+    
+    
   });
 
 });

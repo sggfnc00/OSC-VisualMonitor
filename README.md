@@ -1,3 +1,6 @@
+README FILE STILL TO BE UPDATED
+
+
 # OSC-VisualMonitor
 
 This project contains a visual monitoring software for OSC-based synchronization.
