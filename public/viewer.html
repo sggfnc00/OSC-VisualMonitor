@@ -45,13 +45,23 @@ body {
 
 <h1 style="font-size: 10px;">IMAGE TIMELINE VIEWER</h1>
 
+<!-- MENU A TENDINA SELEZIONE ESECUTORE -->
+<div style="margin-bottom: 20px;">
+  <label style="font-size: 1.2rem;">Seleziona esecutore:</label>
+  <select id="esecutoreMenu">
+    <option value="1">Esecutore 1 (bass-fx)</option>
+    <option value="2">Esecutore 2 (fx)</option>
+    <option value="3">Esecutore 3 (hfx)</option>
+  </select>
+</div>
+
 <div id="info">
   <div>Tempo: <span id="time">00:00</span></div>
   <div>Battuta: <span id="bar">1</span></div>
 </div>
 
 <div id="container">
-  <img id="img" src="img/img1.png">
+  <img id="img" src="">
   <div id="line"></div>
 </div>
 
@@ -62,9 +72,21 @@ const socket = io();
 let elapsedMs = 0;
 let currentBar = 1;
 
+// --- SELEZIONE ESECUTORE ---
+let baseFolder = "img"; // Default
+
+document.getElementById("esecutoreMenu").addEventListener("change", e => {
+  const val = e.target.value;
+
+  if (val == "1") baseFolder = "img";
+  else if (val == "2") baseFolder = "img2";
+  else if (val == "3") baseFolder = "img3";
+
+  currentImgNum = -1; // forza cambio immagine immediato
+});
+
 socket.on('stopwatch', msg => {
   let isNegative = msg.startsWith("-");
-  // document.getElementById("time").innerHTML = msg;
   let parts = msg.replace("-", "").split(":");  
   if (parts.length === 3) {
     let m = parseInt(parts[0]);
@@ -76,7 +98,6 @@ socket.on('stopwatch', msg => {
     document.getElementById("time").innerHTML = (isNegative ? "-" : "") + 
                       String(m).padStart(2, "0") + ":" + 
                       String(s).padStart(2, "0");
-    
   }
 });
 
@@ -85,7 +106,7 @@ socket.on('bar', value => {
   document.getElementById("bar").textContent = value;
 });
 
-// --- LINEA CHE SEGUE LO STOPWATCH ---
+// --- LINEA + IMMAGINI ---
 let cycleDuration = 16000;
 let totalImgs = 24;
 let currentImgNum = 1;
@@ -94,22 +115,21 @@ const imgElement = document.getElementById("img");
 const container = document.getElementById("container");
 const line = document.getElementById("line");
 
-// funzione per impostare container esattamente uguale all'immagine
-function setImage(src) {
-  imgElement.src = src;
+// Imposta immagine dalla cartella corretta
+function setImage(filename) {
+  imgElement.src = baseFolder + "/" + filename;
   imgElement.onload = () => {
     container.style.width = imgElement.naturalWidth + "px";
     container.style.height = imgElement.naturalHeight + "px";
   }
 }
 
-// inizializza con img1
-setImage("img/img1.png");
+// inizializza immagine
+setImage("img1.png");
 
 // animazione linea
 function updateLine() {
   let h = container.clientHeight;
-
 
   let t = ((elapsedMs % cycleDuration) + cycleDuration) % cycleDuration;
   let progress = t / cycleDuration;
@@ -119,15 +139,15 @@ function updateLine() {
   line.style.top = y + "px";
 
   // cambio immagine basato sulle battute
-  let imgNum = 1; // default
-  if (currentBar >= 1 && currentBar <= 48) {
+  let imgNum = 1;
+  if (currentBar >= 1 && currentBar <= 96) {
     imgNum = Math.ceil(currentBar / 4);
   }
   if (imgNum > totalImgs) imgNum = totalImgs;
 
   if (imgNum !== currentImgNum) {
     currentImgNum = imgNum;
-    setImage("img/img" + imgNum + ".png");
+    setImage("img" + imgNum + ".png");
   }
 
   requestAnimationFrame(updateLine);
